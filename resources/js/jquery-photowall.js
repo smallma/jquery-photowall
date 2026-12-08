@@ -27,7 +27,7 @@
     WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 var $ = require('jquery');
-global.jquery = $;
+globalThis.jquery = $;
 $.browser = {};
 $.browser.msie = false;
 $.browser.version = 0;
@@ -125,7 +125,7 @@ function PhotoWall() {
 
   // Hotfix for adding jQuery.browser method onto newer versions (it got deprecated)
   if ( !$.browser ) {
-    global.jquery.uaMatch = function( ua ) {
+    globalThis.jquery.uaMatch = function( ua ) {
       ua = ua.toLowerCase();
       var match = /(chrome)[ \/]([\w.]+)/.exec( ua ) ||
           /(webkit)[ \/]([\w.]+)/.exec( ua ) ||
@@ -139,7 +139,7 @@ function PhotoWall() {
       };
     };
 
-    var matched = global.jquery.uaMatch( navigator.userAgent );
+    var matched = globalThis.jquery.uaMatch( navigator.userAgent );
     var browser = {};
     if ( matched.browser ) {
         browser[ matched.browser ] = true;
@@ -206,7 +206,7 @@ function PhotoWall() {
 
 
     init: function(op) {
-        PhotoWall.options = global.jquery.extend(PhotoWall.options,op);
+        PhotoWall.options = globalThis.jquery.extend(PhotoWall.options,op);
           PhotoWall.options.baseScreenHeight = $(window).height();
       PhotoWall._el = op.el+' .body';
       PhotoWall._c_width = $(PhotoWall._el).width()- getScrollBarWidth();
@@ -339,9 +339,9 @@ function PhotoWall() {
                   +'width="'+w+'" height="'+h+'" style="'+img_pos+'" /></a></div>'
             );
         if($.browser.msie) {
-          t.find('img').hide().load(function(){$(this).fadeIn(300);});
+          t.find('img').hide().on('load', function(){$(this).fadeIn(300);});
         } else {
-          t.find('img').css('opacity',0).load(function(){
+          t.find('img').css('opacity',0).on('load', function(){
                 $(this).delay(Math.random()*(1000 - 300)+300)
                        .animate({"opacity":1},{duration:1000});
                   });
@@ -531,7 +531,7 @@ function PhotoWall() {
             // Preload zoomed image and replace old only when it loaded.
             var bigIMG = $('<img/>');
             bigIMG.attr('src',item.th.zoom_src);
-            bigIMG.load(function(){
+            bigIMG.on('load', function(){
               img.attr('src',$(this).attr('src'));
               $(this).remove();
             });
@@ -630,7 +630,7 @@ function PhotoWall() {
               menuBarContent:'',
               onUpdate: null
           };
-          ShowBox.options.push(global.jquery.extend(a,op));
+          ShowBox.options.push(globalThis.jquery.extend(a,op));
           ShowBox._init(el);
           ShowBox._initEvents(el);
           ShowBox._parseGet();
@@ -696,12 +696,12 @@ function PhotoWall() {
                  if(!ShowBox._opened) return;
                  ShowBox.KEYPRESSED(e);
               });
-              $('#showbox-exit').click(function(){
+              $('#showbox-exit').on('click', function(){
                   if(!ShowBox._opened) return;
                   ShowBox.EXIT(this);
               });
 
-              $('#showbox').click(function(){
+              $('#showbox').on('click', function(){
                   if(!ShowBox._opened) return;
                   ShowBox.EXIT(this);
               });
@@ -715,7 +715,7 @@ function PhotoWall() {
                 if(ShowBox._preview_locked) return;
                 ShowBox.CLOSEPREVIEW(this);
               });
-              $('#showbox .showbox-preview').click(function(e){
+              $('#showbox .showbox-preview').on('click', function(e){
                 e.stopPropagation();
                 if(!ShowBox._opened) return;
                 ShowBox.LOCKPREVIEW(this);
@@ -769,7 +769,7 @@ function PhotoWall() {
       },
       _addThumb: function(gal,im,i) {
         $('<div class="showbox-th"><img src="'+im+'" /></div>')
-          .appendTo('#showbox-thc'+gal+' .showbox-th-container').find('img').load(function(){
+          .appendTo('#showbox-thc'+gal+' .showbox-th-container').find('img').on('load', function(){
               var w = $(this).width();
               var h = $(this).height();
               var l = 0;
@@ -790,7 +790,7 @@ function PhotoWall() {
                   left: -l,
                   top: -t
               });
-          }).parent().click(function(e){
+          }).parent().on('click', function(e){
               e.stopPropagation();
               var ind = i;
               ShowBox._changeImage(ind);
@@ -814,7 +814,7 @@ function PhotoWall() {
           ShowBox._setPhotoMeta();
           //ShowBox._setCounter(ind+1,total);
 
-          global.location.hash = 'p='+(ind+1)+'&gal='+(ShowBox._current+1);
+          globalThis.location.hash = 'p='+(ind+1)+'&gal='+(ShowBox._current+1);
           $('#showbox .showbox-menubar').append('<div id="showbox-menubar'+ShowBox._current+'" style="position:relative;">'+ShowBox.options[ShowBox._current].menuBarContent+'</div>');
           ShowBox._onChangePhoto();
           ShowBox._index = ind;
@@ -825,7 +825,7 @@ function PhotoWall() {
           // console.log('prependTo 1');
 
           var img = $('<img class="showbox-img" id="showbox-img" style="display:none;"/>')
-          .prependTo('#showbox .showbox-image').click(function (e) {
+          .prependTo('#showbox .showbox-image').on('click', function (e) {
             e.stopPropagation();
             ShowBox._next();
           });
@@ -835,7 +835,7 @@ function PhotoWall() {
 
           // if(!$.browser.msie) {
           //   img.attr('src',ShowBox._images[ShowBox._current][ind][0])
-          //   .load(function(){
+          //   .on('load', function(){
           //       _afterImageLoaded(this);
           //   });
           // } else {
@@ -844,7 +844,7 @@ function PhotoWall() {
           //     alert('image loaded');
           //     _afterImageLoaded(this);
           //   }).each(function() {
-          //     if(this.complete) $(this).load();
+          //     if(this.complete) $(this).trigger('load');
           //   });
 
           //   var newImg = document.getElementById('showbox-img');
@@ -853,7 +853,7 @@ function PhotoWall() {
           // }
 
           // img.attr('src',ShowBox._images[ShowBox._current][ind][0])
-          // .load(function(){
+          // .on('load', function(){
           // })
 
           img.attr('src', ShowBox._images[ShowBox._current][ind][0])
@@ -866,9 +866,9 @@ function PhotoWall() {
           })
           .each(function() {
               if(this.complete) {
-                $(this).load();
+                $(this).trigger('load');
               } else if(this.error) {
-                $(this).error();
+                $(this).trigger('error');
               }
           });
 
@@ -922,7 +922,7 @@ function PhotoWall() {
         $('#showbox .showbox-th-counter').html(meta);
       },
       _clearHash: function() {
-          global.location.hash = '_';
+          globalThis.location.hash = '_';
       },
       opened: function() {
         return ShowBox._opened;

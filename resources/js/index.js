@@ -1,6 +1,6 @@
 const $ = require('jquery');
 window.$ = $;
-global.jQuery = $;
+globalThis.jQuery = $;
 
 const PhotoWall = new (require('./jquery-photowall.js'));
 
